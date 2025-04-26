@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package node;
+
+option go_package = "triarch/triarch-core/proto;node";
+
+message NodeInfo {
+  string id = 1;
+  string ip = 2;
+  int32 port = 3;
+}
+
+service NodeService {
+  rpc RegisterNode(RegisterNodeRequest) returns (RegisterNodeResponse);
+}
+
+message RegisterNodeRequest {
+  string node_id = 1;
+  string address = 2;
+}
+
+message RegisterNodeResponse {
+  bool success = 1;
+  string message = 2;
+}
