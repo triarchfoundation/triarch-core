@@ -5,33 +5,29 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-
 	"triarch/triarch-core/internal/api"
 )
 
 func main() {
-	log.Println("[Main] Starting Triarch gRPC Server...")
-
-	// Start the gRPC server in a goroutine
-	server, lis, err := api.NewGRPCServer()
+	grpcServer, lis, server, err := api.NewGRPCServer()
 	if err != nil {
-		log.Fatalf("[Main] Failed to initialize gRPC server: %v", err)
+		log.Fatalf("Failed to start gRPC server: %v", err)
 	}
 
+	// Graceful shutdown on Ctrl+C
 	go func() {
-		log.Println("[Server] gRPC server listening on port 50051")
-		if err := server.Serve(lis); err != nil {
-			log.Fatalf("[Server] Failed to serve: %v", err)
-		}
+		stop := make(chan os.Signal, 1)
+		signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+		<-stop
+
+		log.Println("[Server] Shutting down...")
+		grpcServer.GracefulStop()
+		server.Close()
+		log.Println("[Server] Server stopped gracefully")
+		os.Exit(0)
 	}()
 
-	// Wait for interrupt signal to gracefully shutdown
-	sigChan := make(chan os.Signal, 1)
-	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
-
-	sig := <-sigChan
-	log.Printf("[Main] Caught signal %v. Shutting down gracefully...", sig)
-
-	server.GracefulStop()
-	log.Println("[Main] Server shut down cleanly.")
+	if err := grpcServer.Serve(lis); err != nil {
+		log.Fatalf("gRPC server failed: %v", err)
+	}
 }
