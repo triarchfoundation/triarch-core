@@ -8,6 +8,7 @@ service NodeService {
   rpc RegisterNode(RegisterNodeRequest) returns (RegisterNodeResponse);
   rpc ListNodes(ListNodesRequest) returns (ListNodesResponse);
   rpc DeregisterNode(DeregisterNodeRequest) returns (DeregisterNodeResponse);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
 }
 
 message RegisterNodeRequest {
@@ -38,6 +39,17 @@ message DeregisterNodeRequest {
 }
 
 message DeregisterNodeResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// Heartbeat messages
+message HeartbeatRequest {
+  string node_id = 1;
+  string status = 2;  // "healthy", "busy", etc.
+}
+
+message HeartbeatResponse {
   bool success = 1;
   string message = 2;
 }
